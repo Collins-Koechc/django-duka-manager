@@ -1,0 +1,78 @@
+{% extends 'inventory/base.html' %}
+
+{% block content %}
+    <header style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 1rem; margin-bottom: 1.5rem;">
+        <span>Shop Owner: <strong>{{ request.user.username }}</strong></span>
+        <form action="{% url 'logout' %}" method="POST" style="margin: 0;">
+            {% csrf_token %}
+            <button type="submit" style="background: #6b7280; padding: 0.4rem 0.9rem;">Log Out</button>
+        </form>
+    </header>
+
+    <!-- Revenue & Low-Stock Summary -->
+    <div class="grid-2">
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1rem; border-radius: 8px;">
+            <p style="margin: 0; font-size: 0.9rem; color: #166534;">Total Shop Revenue:</p>
+            <p style="margin: 4px 0 0 0; font-size: 1.6rem; font-weight: bold; color: #15803d;">
+                KES {{ total_revenue|floatformat:2 }}
+            </p>
+        </div>
+
+        <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 1rem; border-radius: 8px;">
+            <p style="margin: 0; font-size: 0.9rem; color: #991b1b;">Low-Stock Alerts ({{ low_stock_products.count }}):</p>
+            <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: #b91c1c;">
+                {% for item in low_stock_products %}
+                    <strong>{{ item.name }}</strong> ({{ item.stock }} left){% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    All items well stocked!
+                {% endfor %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Two Side-by-Side Forms: Add Product vs. Record Sale -->
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-top: 0;">Add New Product</h3>
+            <form method="POST">
+                {% csrf_token %}
+                {{ product_form.as_p }}
+                <button type="submit">Add Product</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top: 0;">Record a Sale</h3>
+            <form action="{% url 'record_sale' %}" method="POST">
+                {% csrf_token %}
+                {{ sale_form.as_p }}
+                <button type="submit" style="background: #2563eb;">Complete Sale</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Search Bar (Q Objects) -->
+    <h3>Current Shelf Inventory</h3>
+    <form method="GET" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search by product name or category...">
+        <button type="submit" style="background: #374151;">Search</button>
+        {% if query %}
+            <a href="{% url 'dashboard' %}" style="padding: 0.6rem 0.9rem; background: #e5e7eb; color: #111827; border-radius: 6px;">Reset</a>
+        {% endif %}
+    </form>
+
+    <!-- Product List -->
+    {% for product in products %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #f3f4f6;">
+            <div>
+                <strong>{{ product.name }}</strong> ({{ product.category }}) — KES {{ product.price }}
+                <div style="font-size: 0.85rem; color: {% if product.stock <= product.reorder_level %}#dc2626{% else %}#6b7280{% endif %};">
+                    Stock: <strong>{{ product.stock }}</strong> units (Reorder at {{ product.reorder_level }})
+                </div>
+            </div>
+            <a href="{% url 'delete_product' product.pk %}" style="color: #dc2626;">Delete</a>
+        </div>
+    {% empty %}
+        <p style="color: #6b7280;">No products in inventory yet. Add one above!</p>
+    {% endfor %}
+{% endblock %}

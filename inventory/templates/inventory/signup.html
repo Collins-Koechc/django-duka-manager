@@ -1,0 +1,20 @@
+{% extends 'inventory/base.html' %}
+
+{% block content %}
+    <h2>Create Smart Duka Account</h2>
+
+    {% if form.errors %}
+        <div class="msg-error">
+            <strong>Please fix the errors below:</strong>
+            {{ form.errors }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Sign Up</button>
+    </form>
+
+    <p>Already have an account? <a href="{% url 'login' %}">Log in here</a></p>
+{% endblock %}

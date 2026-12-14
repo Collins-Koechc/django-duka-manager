@@ -3,10 +3,10 @@ from .models import Product, Sale
 
 class ProductForm(forms.ModelForm):
     class Meta:
-        model = ProductForm
+        model = Product
         fields = ['name', 'category', 'price', 'stock', 'reorder_level']
 
-class SaleForm(form.ModelForm):
+class SaleForm(forms.ModelForm):
     class Meta:
         model = Sale
         fields = ['product', 'quantity_sold']
