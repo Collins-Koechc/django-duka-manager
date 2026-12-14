@@ -9,7 +9,6 @@ A multi-user Django inventory and sales tracking web app featuring database-leve
 - [X] Milestone 4: Q() multi-field search, low-stock alerts (stock__lte=F('reorder_level')), and Sum revenue dashboard
 
 
-
 ## Completed Features
 - [x] Product & Sale relational models
 - [x] Overselling validation & F() stock deductions
