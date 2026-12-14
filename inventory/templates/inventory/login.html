@@ -1,0 +1,10 @@
+{% extends 'inventory/base.html' %}
+{% block content %}
+  <h2>Log In to Smart Duka</h2>
+  <form method="POST">
+    {% csrf_token %}
+    {{ form.as_b }}
+    <button type="submit">Log In</button>
+  </form>
+  <p>Need a shop account? <a href="{% url 'signup' %}"> sign up here</a></p>
+{% endblock %}  
