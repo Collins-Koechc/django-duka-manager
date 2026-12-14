@@ -70,7 +70,13 @@
                     Stock: <strong>{{ product.stock }}</strong> units (Reorder at {{ product.reorder_level }})
                 </div>
             </div>
-            <a href="{% url 'delete_product' product.pk %}" style="color: #dc2626;">Delete</a>
+<div>
+    <a href="{% url 'restock_product' product.pk %}" style="color: #16a34a; margin-right: 0.8rem;">+10 Restock</a>
+    <a href="{% url 'update_product' product.pk %}" style="margin-right: 0.8rem;">Edit</a>
+    <a href="{% url 'delete_product' product.pk %}" style="color: #dc2626;">Delete</a>
+</div>
+
+
         </div>
     {% empty %}
         <p style="color: #6b7280;">No products in inventory yet. Add one above!</p>

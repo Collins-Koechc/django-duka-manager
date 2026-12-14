@@ -71,6 +71,31 @@ def delete_product(request, pk):
     messages.success(request, f"Deleted {product.name}.")
     return redirect('dashboard')
 
+@login_required
+def restock_product(request, pk):
+    product = get_object_or_404(Product, pk=pk, user=request.user)
+    product.stock = F('stock') + 10
+    product.save()
+    messages.success(request, f"Restocked {product.name} (+10 units)!")
+    return redirect('dashboard')
+
+@login_required
+def update_product(request, pk):
+    product = get_object_or_404(Product, pk=pk, user=request.user)
+    if request.method == 'POST':
+        form = ProductForm(request.POST, instance=product)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Updated {product.name}!")
+            return redirect('dashboard')
+
+    else:
+            form = ProductForm(instance=product)
+    return render(request, 'inventory/update_product.html', {'form': form, 'product': product})
+
+
+
+
 def signup_view(request):
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
